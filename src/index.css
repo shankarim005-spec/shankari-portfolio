@@ -1,0 +1,268 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #050505;
+    min-height: 100vh;
+    margin: 0;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3b0a6b 0%, #00e5ff 100%);
+  border-radius: 999px;
+}
+
+/* Signature gradient text for SHANKARI */
+.text-gradient-signature {
+  background: linear-gradient(
+    100deg,
+    #b668ff 0%,
+    #8d46ff 28%,
+    #5298ff 60%,
+    #00e5ff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle futuristic perspective grid */
+.futuristic-grid {
+  background-image:
+    linear-gradient(to right, rgba(139, 61, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+}
+
+/* Glassmorphism surfaces */
+.glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 10, 28, 0.68) 0%,
+    rgba(5, 5, 10, 0.56) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.glass-panel {
+  background: linear-gradient(
+    105deg,
+    rgba(59, 10, 107, 0.28) 0%,
+    rgba(10, 8, 22, 0.72) 48%,
+    rgba(0, 229, 255, 0.09) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.72),
+    0 0 38px rgba(139, 61, 255, 0.16),
+    0 0 28px rgba(0, 229, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Gradient border wrapper */
+.border-glow-frame {
+  position: relative;
+}
+.border-glow-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    rgba(168, 85, 247, 0.85) 0%,
+    rgba(59, 10, 107, 0.5) 35%,
+    rgba(0, 229, 255, 0.55) 75%,
+    rgba(168, 85, 247, 0.8) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Animated tilted portal border */
+.portal-border {
+  position: relative;
+  border-radius: 32px;
+}
+.portal-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2.25px;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    #b668ff 0%,
+    #7928ca 32%,
+    #00e5ff 74%,
+    #8ef6ff 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Icon tile glass */
+.floating-icon-tile {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 10, 56, 0.78) 0%,
+    rgba(8, 6, 18, 0.88) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Animated gradient sheen for primary button */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.btn-shimmer:hover::after {
+  animation: shimmerSweep 0.85s ease forwards;
+}
+
+/* Animated light trail sweep */
+@keyframes trailDash {
+  0% {
+    stroke-dashoffset: 1200;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.orbit-dash {
+  stroke-dasharray: 220 980;
+  animation: trailDash 9s linear infinite;
+}
+
+.orbit-dash-reverse {
+  stroke-dasharray: 180 1020;
+  animation: trailDash 12s linear infinite reverse;
+}
+
+/* Glossy glass reflection sweep on SHANKARI heading */
+@keyframes glassReflect {
+  0% {
+    background-position: -140% 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  42% {
+    background-position: 180% 0;
+    opacity: 0.85;
+  }
+  50%,
+  100% {
+    background-position: 180% 0;
+    opacity: 0;
+  }
+}
+
+.wordmark-glass-reflect {
+  background: linear-gradient(
+    112deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.72) 45%,
+    rgba(190, 248, 255, 0.85) 50%,
+    rgba(218, 178, 255, 0.55) 54%,
+    transparent 68%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: glassReflect 8.5s cubic-bezier(0.22, 1, 0.36, 1) 2.2s infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .orbit-dash,
+  .orbit-dash-reverse,
+  .animate-float-slow,
+  .animate-pulse-glow,
+  .wordmark-glass-reflect {
+    animation: none !important;
+  }
+}
+
+/* Hide default desktop cursor only when custom circular cursor is active (never on touch devices) */
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [role="button"],
+  body.has-custom-cursor [data-project-card] {
+    cursor: none !important;
+  }
+  body.has-custom-cursor input[type="text"],
+  body.has-custom-cursor input[type="email"],
+  body.has-custom-cursor input[type="search"],
+  body.has-custom-cursor textarea,
+  body.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+}
