@@ -93,7 +93,7 @@ export default function AboutPage() {
       >
         {/* Ambient cover layer inheriting the studio room tone */}
         <div
-          className="absolute inset-0 bg-no-repeat md:opacity-[0.16] opacity-[0.30]"
+          className="absolute inset-0 bg-no-repeat md:opacity-[0.16] opacity-[0.14]"
           style={{
             backgroundImage: "url('/images/about-seated.jpg')",
             backgroundSize: 'cover',
@@ -118,24 +118,32 @@ export default function AboutPage() {
           }}
         />
 
-        {/* Mobile portrait cover framing — unchanged opacity, completely stationary */}
+        {/* Mobile portrait cover framing — enhanced visibility, completely stationary */}
         <div
           className="md:hidden absolute inset-0 bg-no-repeat"
           style={{
             backgroundImage: "url('/images/about-seated.jpg')",
             backgroundSize: 'cover',
-            backgroundPosition: '58% center',
-            opacity: 0.32,
-            filter: 'brightness(0.88) contrast(1.04)',
+            backgroundPosition: '54% 18%',
+            opacity: 0.56,
+            filter: 'brightness(0.95) contrast(1.06) saturate(0.96)',
           }}
         />
 
-        {/* Jet Black (#050505) overlay for crisp text readability & seamless transition from Home */}
+        {/* Jet Black (#050505) overlay — desktop/tablet unchanged */}
         <div
-          className="absolute inset-0"
+          className="hidden md:block absolute inset-0"
           style={{
             background:
               'linear-gradient(96deg, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.78) 44%, rgba(5, 5, 5, 0.42) 72%, rgba(5, 5, 5, 0.30) 100%)',
+          }}
+        />
+        {/* Lighter balanced mobile overlay so portrait stays clearly visible while keeping text/cards readable */}
+        <div
+          className="md:hidden absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(5, 5, 5, 0.58) 0%, rgba(5, 5, 5, 0.36) 28%, rgba(5, 5, 5, 0.52) 64%, rgba(5, 5, 5, 0.86) 100%)',
           }}
         />
         <div
