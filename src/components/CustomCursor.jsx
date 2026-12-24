@@ -13,21 +13,29 @@ export default function CustomCursor() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const isFinePointer =
-      window.matchMedia &&
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const prefersReduced =
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
 
-    // Disable completely on touch devices and reduced-motion users
-    if (!isFinePointer || prefersReduced) return;
+    const isFinePointer =
+      window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const isTouchCapable =
+      'ontouchstart' in window ||
+      (navigator && navigator.maxTouchPoints > 0) ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+    if (!isFinePointer && !isTouchCapable) return;
 
     const core = coreRef.current;
     const aura = auraRef.current;
     if (!core || !aura) return;
 
-    document.body.classList.add('has-custom-cursor');
+    // Hide default OS cursor ONLY on desktop fine-pointer devices
+    if (isFinePointer) {
+      document.body.classList.add('has-custom-cursor');
+    }
 
     let targetX = -200;
     let targetY = -200;
@@ -48,7 +56,7 @@ export default function CustomCursor() {
     let isOverTextInput = false;
     let rafId = 0;
 
-    const updateState = (el) => {
+    const updateState = (el, isTouch = false) => {
       if (!el || !(el instanceof Element)) {
         isHoveringInteractive = false;
         isOverTextInput = false;
@@ -61,22 +69,24 @@ export default function CustomCursor() {
       if (isOverTextInput) {
         targetCoreScale = 0.7;
         targetAuraScale = 0.65;
-        targetCoreOpacity = 0.25;
-        targetAuraOpacity = 0.16;
+        targetCoreOpacity = isTouch ? 0 : 0.25;
+        targetAuraOpacity = isTouch ? 0 : 0.16;
       } else if (isHoveringInteractive) {
-        targetCoreScale = 1.32;
-        targetAuraScale = 1.35;
-        targetCoreOpacity = 0.96;
-        targetAuraOpacity = 0.82;
+        targetCoreScale = isTouch ? 1.18 : 1.32;
+        targetAuraScale = isTouch ? 1.2 : 1.35;
+        targetCoreOpacity = isTouch ? 0.78 : 0.96;
+        targetAuraOpacity = isTouch ? 0.62 : 0.82;
       } else {
-        targetCoreScale = 1;
-        targetAuraScale = 1;
-        targetCoreOpacity = 0.78;
-        targetAuraOpacity = 0.56;
+        targetCoreScale = isTouch ? 0.95 : 1;
+        targetAuraScale = isTouch ? 0.95 : 1;
+        targetCoreOpacity = isTouch ? 0.64 : 0.78;
+        targetAuraOpacity = isTouch ? 0.48 : 0.56;
       }
     };
 
-    const handleMove = (e) => {
+    // Desktop mouse movement (preserved verbatim)
+    const handleMouseMove = (e) => {
+      if (e.pointerType === 'touch') return;
       targetX = e.clientX;
       targetY = e.clientY;
       if (!isVisible) {
@@ -86,7 +96,7 @@ export default function CustomCursor() {
         auraX = targetX;
         auraY = targetY;
       }
-      updateState(e.target);
+      updateState(e.target, false);
     };
 
     const handleMouseLeave = () => {
@@ -105,8 +115,55 @@ export default function CustomCursor() {
       targetAuraScale = isHoveringInteractive ? 1.35 : 1;
     };
 
+    // Mobile & tablet touch interactions (passive — never blocks scrolling/swiping/tapping)
+    const handleTouchStart = (e) => {
+      const touch = e.touches && e.touches[0];
+      if (!touch) return;
+      targetX = touch.clientX;
+      targetY = touch.clientY;
+      coreX = targetX;
+      coreY = targetY;
+      auraX = targetX;
+      auraY = targetY;
+      isVisible = true;
+      updateState(e.target, true);
+    };
+
+    const handleTouchMove = (e) => {
+      const touch = e.touches && e.touches[0];
+      if (!touch) return;
+      targetX = touch.clientX;
+      targetY = touch.clientY;
+      if (!isVisible) {
+        isVisible = true;
+        coreX = targetX;
+        coreY = targetY;
+        auraX = targetX;
+        auraY = targetY;
+      }
+      updateState(e.target, true);
+    };
+
+    const handleTouchEnd = () => {
+      isVisible = false;
+      isHoveringInteractive = false;
+      targetCoreOpacity = 0;
+      targetAuraOpacity = 0;
+      targetCoreScale = 0.85;
+      targetAuraScale = 0.88;
+    };
+
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+
+      // Skip unnecessary DOM writes when fully faded out and idle
+      if (
+        !isVisible &&
+        coreOpacity < 0.004 &&
+        auraOpacity < 0.004
+      ) {
+        return;
+      }
 
       // Smooth fluid follow: responsive core, gentle trailing diffused aura
       coreX += (targetX - coreX) * 0.36;
@@ -116,29 +173,47 @@ export default function CustomCursor() {
 
       coreScale += (targetCoreScale - coreScale) * 0.14;
       auraScale += (targetAuraScale - auraScale) * 0.1;
-      coreOpacity += (targetCoreOpacity - coreOpacity) * 0.12;
-      auraOpacity += (targetAuraOpacity - auraOpacity) * 0.1;
+      coreOpacity += (targetCoreOpacity - coreOpacity) * 0.14;
+      auraOpacity += (targetAuraOpacity - auraOpacity) * 0.12;
 
-      core.style.opacity = coreOpacity.toFixed(3);
-      aura.style.opacity = auraOpacity.toFixed(3);
+      core.style.opacity = coreOpacity < 0.004 ? '0' : coreOpacity.toFixed(3);
+      aura.style.opacity = auraOpacity < 0.004 ? '0' : auraOpacity.toFixed(3);
 
       core.style.transform = `translate3d(${coreX}px, ${coreY}px, 0) translate(-50%, -50%) scale(${coreScale})`;
       aura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0) translate(-50%, -50%) scale(${auraScale})`;
     };
 
-    window.addEventListener('pointermove', handleMove, { passive: true });
-    document.addEventListener('mouseleave', handleMouseLeave);
-    window.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mouseup', handleMouseUp);
+    if (isFinePointer) {
+      window.addEventListener('pointermove', handleMouseMove, { passive: true });
+      document.addEventListener('mouseleave', handleMouseLeave);
+      window.addEventListener('mousedown', handleMouseDown);
+      window.addEventListener('mouseup', handleMouseUp);
+    }
+
+    if (isTouchCapable) {
+      window.addEventListener('touchstart', handleTouchStart, { passive: true });
+      window.addEventListener('touchmove', handleTouchMove, { passive: true });
+      window.addEventListener('touchend', handleTouchEnd, { passive: true });
+      window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    }
+
     rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
-      document.body.classList.remove('has-custom-cursor');
-      window.removeEventListener('pointermove', handleMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      window.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mouseup', handleMouseUp);
+      if (isFinePointer) {
+        document.body.classList.remove('has-custom-cursor');
+        window.removeEventListener('pointermove', handleMouseMove);
+        document.removeEventListener('mouseleave', handleMouseLeave);
+        window.removeEventListener('mousedown', handleMouseDown);
+        window.removeEventListener('mouseup', handleMouseUp);
+      }
+      if (isTouchCapable) {
+        window.removeEventListener('touchstart', handleTouchStart);
+        window.removeEventListener('touchmove', handleTouchMove);
+        window.removeEventListener('touchend', handleTouchEnd);
+        window.removeEventListener('touchcancel', handleTouchEnd);
+      }
     };
   }, []);
 

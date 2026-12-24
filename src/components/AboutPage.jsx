@@ -84,7 +84,7 @@ export default function AboutPage() {
     <section
       id="about"
       aria-label="About Me"
-      className="relative min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col"
+      className="relative lg:min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col"
     >
       {/* Stationary Full-Section Seated Portrait Background (scoped inside #about, zero mouse/particle effects) */}
       <div
@@ -191,8 +191,8 @@ export default function AboutPage() {
       </div>
 
       {/* Main Content Layer */}
-      <div className="relative z-20 flex-1 w-full flex flex-col justify-between pt-24 sm:pt-28 lg:pt-[92px] xl:pt-[108px] pb-24 sm:pb-24 lg:pb-20 xl:pb-24 px-4 sm:px-8 lg:px-12 xl:px-16">
-        <div className="w-full max-w-[1340px] mx-auto my-auto flex flex-col">
+      <div className="relative z-20 flex-1 w-full flex flex-col justify-between pt-16 sm:pt-20 lg:pt-[92px] xl:pt-[108px] pb-12 sm:pb-14 lg:pb-16 xl:pb-20 px-4 sm:px-8 lg:px-12 xl:px-16">
+        <div className="w-full max-w-[1340px] mx-auto lg:my-auto flex flex-col">
           {/* Band 1: Top Heading + Intro + Education (repeatable directional scroll reveal) */}
           <div data-reveal-section>
             <div className="max-w-[760px]">

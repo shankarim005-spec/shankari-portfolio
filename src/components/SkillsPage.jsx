@@ -100,7 +100,7 @@ export default function SkillsPage() {
     <section
       id="skills"
       aria-label="Skills"
-      className="relative min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col justify-between pt-24 sm:pt-24 lg:pt-[86px] xl:pt-[96px] pb-16 sm:pb-16 lg:pb-12 xl:pb-14 px-4 sm:px-6 lg:px-8 xl:px-14"
+      className="relative lg:min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col justify-between pt-14 sm:pt-16 lg:pt-[86px] xl:pt-[96px] pb-10 sm:pb-12 lg:pb-10 xl:pb-12 px-4 sm:px-6 lg:px-8 xl:px-14"
     >
       {/* Background: Jet Black + Royal Amethyst & Electric Cyan ambient lighting + subtle grid */}
       <div
@@ -139,7 +139,7 @@ export default function SkillsPage() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 w-full max-w-[1380px] mx-auto my-auto flex flex-col items-center">
+      <div className="relative z-10 w-full max-w-[1380px] mx-auto lg:my-auto flex flex-col items-center">
         {/* Centered Skills Hero Heading */}
         <div data-reveal-section className="text-center max-w-[760px] mx-auto">
           <div

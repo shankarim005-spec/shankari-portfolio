@@ -291,7 +291,7 @@ export default function ProjectsPage() {
     <section
       id="projects"
       aria-label="Projects"
-      className="relative min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col justify-between pt-20 sm:pt-24 lg:pt-[88px] xl:pt-[96px] pb-16 sm:pb-16 lg:pb-16 px-4 sm:px-6 lg:px-8 xl:px-14"
+      className="relative lg:min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col justify-between pt-12 sm:pt-16 lg:pt-[88px] xl:pt-[96px] pb-10 sm:pb-12 lg:pb-12 px-4 sm:px-6 lg:px-8 xl:px-14"
     >
       {/* Background: Jet Black + Royal Amethyst & Electric Cyan ambient glows + curved side arcs */}
       <div
@@ -359,7 +359,7 @@ export default function ProjectsPage() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 w-full max-w-[1140px] mx-auto my-auto flex flex-col items-center">
+      <div className="relative z-10 w-full max-w-[1140px] mx-auto lg:my-auto flex flex-col items-center">
         {/* Centered Hero Heading */}
         <div data-reveal-section className="text-center max-w-[780px] mx-auto">
           <div

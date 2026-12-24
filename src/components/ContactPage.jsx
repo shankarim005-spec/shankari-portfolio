@@ -370,7 +370,7 @@ export default function ContactPage() {
       id="contact"
       ref={sectionRef}
       aria-label="Contact"
-      className="relative min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col items-center justify-start pt-0 pb-16 px-4 sm:px-6"
+      className="relative lg:min-h-screen w-full overflow-hidden bg-[#050505] text-white flex flex-col items-center justify-start pt-0 pb-12 lg:pb-16 px-4 sm:px-6"
       style={{ perspective: '1400px' }}
     >
       {/* Background Ambient Glows (z-0 so subtle z-[2] fluid tubes remain visible behind card) */}
