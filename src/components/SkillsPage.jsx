@@ -1,19 +1,14 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Code2, MonitorCheck, Server, Database, Palette } from 'lucide-react';
+import { Code2, MonitorCheck, Database, Palette } from 'lucide-react';
 import {
   PythonIcon,
   HtmlIcon,
   CssIcon,
-  ReactIcon,
-  DjangoIcon,
-  NodeIcon,
   SqlIcon,
-  MongoIcon,
   SupabaseIcon,
   GithubIcon,
   FigmaIcon,
-  UiUxBadgeIcon,
   ExcelIcon,
   PandasIcon,
   MatplotlibIcon,
@@ -22,7 +17,7 @@ import {
   VsCodeIcon,
 } from './SkillIcons';
 
-// Strictly matches the user's exact skill inventory (NO JavaScript added, NO extra invented skills)
+// Strictly matches Shankari's confirmed skill inventory
 const SKILL_CATEGORIES = [
   {
     id: 'programming',
@@ -41,18 +36,6 @@ const SKILL_CATEGORIES = [
     skills: [
       { name: 'HTML', icon: HtmlIcon },
       { name: 'CSS', icon: CssIcon },
-      { name: 'React.js', icon: ReactIcon },
-    ],
-  },
-  {
-    id: 'backend',
-    title: 'Backend Development',
-    icon: Server,
-    theme: 'purple',
-    revealDir: 'center',
-    skills: [
-      { name: 'Django', icon: DjangoIcon },
-      { name: 'Node.js', icon: NodeIcon },
     ],
   },
   {
@@ -63,7 +46,6 @@ const SKILL_CATEGORIES = [
     revealDir: 'right',
     skills: [
       { name: 'SQL', icon: SqlIcon },
-      { name: 'MongoDB', icon: MongoIcon },
       { name: 'Supabase', icon: SupabaseIcon },
       { name: 'Git & GitHub', icon: GithubIcon, iconClass: 'w-5 h-5 text-white' },
     ],
@@ -76,7 +58,6 @@ const SKILL_CATEGORIES = [
     revealDir: 'right',
     skills: [
       { name: 'Figma', icon: FigmaIcon },
-      { name: 'UI/UX Design', icon: UiUxBadgeIcon },
       { name: 'Excel', icon: ExcelIcon },
       { name: 'Pandas', icon: PandasIcon },
       { name: 'Matplotlib', icon: MatplotlibIcon },
@@ -200,10 +181,10 @@ export default function SkillsPage() {
           </p>
         </div>
 
-        {/* Five Technical Skills Glassmorphism Cards */}
+        {/* Four Balanced Technical Skills Glassmorphism Cards */}
         <div
           data-reveal-section
-          className="mt-6 sm:mt-7 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 xl:gap-5 items-stretch"
+          className="mt-6 sm:mt-8 w-full max-w-[1240px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 xl:gap-6 items-stretch"
         >
           {SKILL_CATEGORIES.map((category, idx) => {
             const CategoryIcon = category.icon;
@@ -280,7 +261,7 @@ export default function SkillsPage() {
                   />
 
                   {/* Individual Skill Pills */}
-                  <ul className="flex flex-col gap-2 mt-auto sm:mt-0">
+                  <ul className="flex flex-col gap-2.5 mt-0">
                     {category.skills.map((skill) => {
                       const SkillIcon = skill.icon;
                       return (

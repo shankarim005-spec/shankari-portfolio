@@ -7,7 +7,6 @@ const TEXT_INPUT_SELECTOR =
   'input[type="text"], input[type="email"], input[type="search"], textarea, [contenteditable="true"]';
 
 export default function CustomCursor() {
-  const coreRef = useRef(null);
   const auraRef = useRef(null);
 
   useEffect(() => {
@@ -28,9 +27,8 @@ export default function CustomCursor() {
 
     if (!isFinePointer && !isTouchCapable) return;
 
-    const core = coreRef.current;
     const aura = auraRef.current;
-    if (!core || !aura) return;
+    if (!aura) return;
 
     // Hide default OS cursor ONLY on desktop fine-pointer devices
     if (isFinePointer) {
@@ -39,22 +37,21 @@ export default function CustomCursor() {
 
     let targetX = -200;
     let targetY = -200;
-    let coreX = -200;
-    let coreY = -200;
     let auraX = -200;
     let auraY = -200;
-    let coreScale = 1;
     let auraScale = 1;
-    let targetCoreScale = 1;
-    let targetAuraScale = 1;
-    let coreOpacity = 0;
+    let targetScale = 1;
     let auraOpacity = 0;
-    let targetCoreOpacity = 0;
-    let targetAuraOpacity = 0;
+    let targetOpacity = 0;
     let isVisible = false;
     let isHoveringInteractive = false;
     let isOverTextInput = false;
     let rafId = 0;
+
+    const applyTransform = () => {
+      aura.style.opacity = auraOpacity < 0.004 ? '0' : auraOpacity.toFixed(3);
+      aura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0) translate(-50%, -50%) scale(${auraScale})`;
+    };
 
     const updateState = (el, isTouch = false) => {
       if (!el || !(el instanceof Element)) {
@@ -67,32 +64,23 @@ export default function CustomCursor() {
         !isOverTextInput && Boolean(el.closest(INTERACTIVE_SELECTOR));
 
       if (isOverTextInput) {
-        targetCoreScale = 0.7;
-        targetAuraScale = 0.65;
-        targetCoreOpacity = isTouch ? 0 : 0.25;
-        targetAuraOpacity = isTouch ? 0 : 0.16;
+        targetScale = 0.65;
+        targetOpacity = isTouch ? 0 : 0.22;
       } else if (isHoveringInteractive) {
-        targetCoreScale = isTouch ? 1.18 : 1.32;
-        targetAuraScale = isTouch ? 1.2 : 1.35;
-        targetCoreOpacity = isTouch ? 0.78 : 0.96;
-        targetAuraOpacity = isTouch ? 0.62 : 0.82;
+        targetScale = isTouch ? 1.18 : 1.28;
+        targetOpacity = isTouch ? 0.85 : 0.96;
       } else {
-        targetCoreScale = isTouch ? 0.95 : 1;
-        targetAuraScale = isTouch ? 0.95 : 1;
-        targetCoreOpacity = isTouch ? 0.64 : 0.78;
-        targetAuraOpacity = isTouch ? 0.48 : 0.56;
+        targetScale = isTouch ? 0.95 : 1;
+        targetOpacity = isTouch ? 0.78 : 0.86;
       }
     };
 
-    // Desktop mouse movement (preserved verbatim)
     const handleMouseMove = (e) => {
       if (e.pointerType === 'touch') return;
       targetX = e.clientX;
       targetY = e.clientY;
       if (!isVisible) {
         isVisible = true;
-        coreX = targetX;
-        coreY = targetY;
         auraX = targetX;
         auraY = targetY;
       }
@@ -101,18 +89,15 @@ export default function CustomCursor() {
 
     const handleMouseLeave = () => {
       isVisible = false;
-      targetCoreOpacity = 0;
-      targetAuraOpacity = 0;
+      targetOpacity = 0;
     };
 
     const handleMouseDown = () => {
-      targetCoreScale = isHoveringInteractive ? 1.15 : 0.88;
-      targetAuraScale = isHoveringInteractive ? 1.18 : 0.9;
+      targetScale = isHoveringInteractive ? 1.12 : 0.86;
     };
 
     const handleMouseUp = () => {
-      targetCoreScale = isHoveringInteractive ? 1.32 : 1;
-      targetAuraScale = isHoveringInteractive ? 1.35 : 1;
+      targetScale = isHoveringInteractive ? 1.28 : 1;
     };
 
     // Mobile & tablet touch interactions (passive — never blocks scrolling/swiping/tapping)
@@ -121,8 +106,6 @@ export default function CustomCursor() {
       if (!touch) return;
       targetX = touch.clientX;
       targetY = touch.clientY;
-      coreX = targetX;
-      coreY = targetY;
       auraX = targetX;
       auraY = targetY;
       isVisible = true;
@@ -136,8 +119,6 @@ export default function CustomCursor() {
       targetY = touch.clientY;
       if (!isVisible) {
         isVisible = true;
-        coreX = targetX;
-        coreY = targetY;
         auraX = targetX;
         auraY = targetY;
       }
@@ -147,40 +128,29 @@ export default function CustomCursor() {
     const handleTouchEnd = () => {
       isVisible = false;
       isHoveringInteractive = false;
-      targetCoreOpacity = 0;
-      targetAuraOpacity = 0;
-      targetCoreScale = 0.85;
-      targetAuraScale = 0.88;
+      targetOpacity = 0;
+      targetScale = 0.86;
     };
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
 
-      // Skip unnecessary DOM writes when fully faded out and idle
-      if (
-        !isVisible &&
-        coreOpacity < 0.004 &&
-        auraOpacity < 0.004
-      ) {
+      // Skip DOM writes when fully faded out and idle
+      if (!isVisible && auraOpacity < 0.004) {
         return;
       }
 
-      // Smooth fluid follow: responsive core, gentle trailing diffused aura
-      coreX += (targetX - coreX) * 0.36;
-      coreY += (targetY - coreY) * 0.36;
-      auraX += (targetX - auraX) * 0.13;
-      auraY += (targetY - auraY) * 0.13;
+      // Fast, responsive follow with minimal smoothing (no sluggish lag)
+      auraX += (targetX - auraX) * 0.6;
+      auraY += (targetY - auraY) * 0.6;
 
-      coreScale += (targetCoreScale - coreScale) * 0.14;
-      auraScale += (targetAuraScale - auraScale) * 0.1;
-      coreOpacity += (targetCoreOpacity - coreOpacity) * 0.14;
-      auraOpacity += (targetAuraOpacity - auraOpacity) * 0.12;
+      auraScale += (targetScale - auraScale) * 0.28;
+      auraOpacity += (targetOpacity - auraOpacity) * 0.24;
 
-      core.style.opacity = coreOpacity < 0.004 ? '0' : coreOpacity.toFixed(3);
-      aura.style.opacity = auraOpacity < 0.004 ? '0' : auraOpacity.toFixed(3);
+      if (Math.abs(targetX - auraX) < 0.1) auraX = targetX;
+      if (Math.abs(targetY - auraY) < 0.1) auraY = targetY;
 
-      core.style.transform = `translate3d(${coreX}px, ${coreY}px, 0) translate(-50%, -50%) scale(${coreScale})`;
-      aura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0) translate(-50%, -50%) scale(${auraScale})`;
+      applyTransform();
     };
 
     if (isFinePointer) {
@@ -222,30 +192,18 @@ export default function CustomCursor() {
       aria-hidden="true"
       className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden"
     >
-      {/* Large diffused circular purple-and-cyan aura (no hard edges or borders) */}
+      {/* Single circular cyan-to-purple aura — no separate center dot or duplicate ring */}
       <div
         ref={auraRef}
         data-custom-cursor="aura"
-        className="fixed top-0 left-0 w-[164px] h-[164px] rounded-full will-change-transform mix-blend-screen"
+        className="fixed top-0 left-0 w-[44px] h-[44px] rounded-full will-change-transform"
         style={{
           opacity: 0,
           background:
-            'radial-gradient(circle, rgba(0, 229, 255, 0.36) 0%, rgba(59, 10, 107, 0.42) 44%, rgba(59, 10, 107, 0.14) 68%, transparent 100%)',
-          filter: 'blur(18px)',
-          transform: 'translate3d(-200px, -200px, 0) translate(-50%, -50%)',
-        }}
-      />
-
-      {/* Small soft bright center glow (feathered radial gradient, zero solid shape) */}
-      <div
-        ref={coreRef}
-        data-custom-cursor="core"
-        className="fixed top-0 left-0 w-[26px] h-[26px] rounded-full will-change-transform mix-blend-screen"
-        style={{
-          opacity: 0,
-          background:
-            'radial-gradient(circle, rgba(0, 229, 255, 0.85) 0%, rgba(0, 229, 255, 0.38) 38%, rgba(59, 10, 107, 0.25) 68%, transparent 100%)',
-          filter: 'blur(3px)',
+            'radial-gradient(circle, rgba(0, 229, 255, 0.72) 0%, rgba(0, 229, 255, 0.34) 28%, rgba(59, 10, 107, 0.42) 56%, transparent 78%)',
+          boxShadow:
+            '0 0 18px rgba(0, 229, 255, 0.3), 0 0 28px rgba(59, 10, 107, 0.38)',
+          filter: 'blur(2.5px)',
           transform: 'translate3d(-200px, -200px, 0) translate(-50%, -50%)',
         }}
       />

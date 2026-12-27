@@ -18,10 +18,10 @@ const CONTACT_LINKS = {
   github: 'https://github.com/shankarim005-spec',
 };
 
-const encodeFormData = (data) =>
-  Object.keys(data)
-    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
-    .join('&');
+const FORM_NAME = 'portfolio-contact';
+const FORM_ENDPOINT = '/__forms.html';
+
+const encodeFormData = (data) => new URLSearchParams(data).toString();
 
 export default function ContactPage() {
   const prefersReducedMotion = useReducedMotion();
@@ -321,21 +321,25 @@ export default function ContactPage() {
     setStatus({ type: 'idle', message: '' });
 
     try {
-      const response = await fetch('/', {
+      const payload = encodeFormData({
+        'form-name': FORM_NAME,
+        'bot-field': form['bot-field'],
+        name,
+        email,
+        subject,
+        message,
+      });
+
+      const response = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: encodeFormData({
-          'form-name': 'portfolio-contact',
-          'bot-field': form['bot-field'],
-          name,
-          email,
-          subject,
-          message,
-        }),
+        body: payload,
       });
 
       if (!response.ok) {
-        throw new Error(`Submission failed with status ${response.status}`);
+        throw new Error(
+          `Netlify form submission failed with HTTP ${response.status}`
+        );
       }
 
       setStatus({
@@ -350,7 +354,8 @@ export default function ContactPage() {
         message: '',
         'bot-field': '',
       });
-    } catch {
+    } catch (error) {
+      console.error('Contact form submission error:', error);
       setStatus({
         type: 'error',
         message:
@@ -538,8 +543,9 @@ export default function ContactPage() {
                 {/* Contact Form (Netlify Forms + pauses swing while any input is focused) */}
                 <form
                   ref={formRef}
-                  name="portfolio-contact"
+                  name={FORM_NAME}
                   method="POST"
+                  action={FORM_ENDPOINT}
                   data-netlify="true"
                   data-netlify-honeypot="bot-field"
                   noValidate
@@ -548,7 +554,7 @@ export default function ContactPage() {
                   onBlurCapture={handleFormBlurCapture}
                   className="space-y-3"
                 >
-                  <input type="hidden" name="form-name" value="portfolio-contact" />
+                  <input type="hidden" name="form-name" value={FORM_NAME} />
                   <p className="hidden" aria-hidden="true">
                     <label>
                       Don&apos;t fill this out if you&apos;re human:{' '}
