@@ -177,8 +177,8 @@ export default function HeroIntro({ onExplore, onDownloadResume }) {
         </motion.button>
 
         <motion.a
-          href="/Shankari_M_Resume.docx"
-          download="Shankari_M_Resume.docx"
+          href="/Shankari_M_Resume.pdf"
+          download="Shankari_M_Resume.pdf"
           whileHover={{ scale: 1.03, y: -2 }}
           whileTap={{ scale: 0.97 }}
           className="relative inline-flex items-center justify-center gap-2 px-5 lg:px-4.5 xl:px-6.5 py-2.5 lg:py-2.5 xl:py-3 rounded-full text-[0.86rem] lg:text-[0.82rem] xl:text-[0.94rem] font-semibold text-white whitespace-nowrap bg-[#050505]/75 border border-[#00E5FF]/65 hover:border-[#00E5FF] shadow-[0_0_22px_rgba(0,229,255,0.18)] hover:shadow-[0_0_30px_rgba(0,229,255,0.42)] transition-[border-color,box-shadow] duration-300 overflow-hidden btn-shimmer"

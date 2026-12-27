@@ -88,8 +88,8 @@ export default function Navbar({ activePage, onSelectPage, onDownloadResume }) {
         {/* Right: Download Resume (glowing cyan border) */}
         <div className="hidden lg:flex items-center shrink-0">
           <motion.a
-            href="/Shankari_M_Resume.docx"
-            download="Shankari_M_Resume.docx"
+            href="/Shankari_M_Resume.pdf"
+            download="Shankari_M_Resume.pdf"
             whileHover={{ scale: 1.03, y: -1 }}
             whileTap={{ scale: 0.97 }}
             className="relative inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-semibold text-white bg-[#050505]/70 border border-[#00E5FF]/70 hover:border-[#00E5FF] shadow-[0_0_20px_rgba(0,229,255,0.25)] hover:shadow-[0_0_28px_rgba(0,229,255,0.48)] transition-all duration-300 overflow-hidden btn-shimmer"
@@ -146,8 +146,8 @@ export default function Navbar({ activePage, onSelectPage, onDownloadResume }) {
             </ul>
             <div className="mt-3 pt-3 border-t border-white/10">
               <a
-                href="/Shankari_M_Resume.docx"
-                download="Shankari_M_Resume.docx"
+                href="/Shankari_M_Resume.pdf"
+                download="Shankari_M_Resume.pdf"
                 onClick={() => setMobileOpen(false)}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-semibold text-white bg-[#050505]/70 border border-[#00E5FF]/65 shadow-[0_0_20px_rgba(0,229,255,0.2)]"
               >
