@@ -298,6 +298,7 @@ export default function ContactPage() {
     const email = form.email.trim();
     const subject = form.subject.trim();
     const message = form.message.trim();
+    const botField = (form['bot-field'] || '').trim();
 
     // Validate all required fields before submission
     if (!name || !email || !subject || !message) {
@@ -317,13 +318,22 @@ export default function ContactPage() {
       return;
     }
 
+    if (botField) {
+      console.warn('Contact form honeypot field was unexpectedly populated.');
+      setStatus({
+        type: 'error',
+        message: 'Unable to submit the form right now. Please email me directly.',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     setStatus({ type: 'idle', message: '' });
 
     try {
       const payload = encodeFormData({
         'form-name': FORM_NAME,
-        'bot-field': form['bot-field'],
+        'bot-field': botField,
         name,
         email,
         subject,
@@ -336,9 +346,31 @@ export default function ContactPage() {
         body: payload,
       });
 
+      const responseText = await response.text();
+      console.log('Netlify form response:', {
+        endpoint: FORM_ENDPOINT,
+        status: response.status,
+        ok: response.ok,
+        redirected: response.redirected,
+        url: response.url,
+        contentType: response.headers.get('content-type'),
+        bodyPreview: responseText.slice(0, 300),
+      });
+
       if (!response.ok) {
         throw new Error(
           `Netlify form submission failed with HTTP ${response.status}`
+        );
+      }
+
+      // Guard against false-positive 200 OK when the server returns the raw static HTML file
+      // instead of Netlify's form processor accepting the submission.
+      const returnedStaticAppShell =
+        responseText.includes('id="root"') ||
+        responseText.includes('Netlify Forms — Portfolio Contact');
+      if (returnedStaticAppShell) {
+        throw new Error(
+          'Server returned static HTML instead of processing the Netlify form submission.'
         );
       }
 
